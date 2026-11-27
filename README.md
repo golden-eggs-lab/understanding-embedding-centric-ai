@@ -1,8 +1,18 @@
-# understanding-embedding-centric-ai
+# Understanding Embedding-Centric AI Pipelines: An Experimental Study of Similarity, Reuse, and Ranking
 
-**Understanding Embedding-Centric AI Pipelines: An Experimental Study of Similarity, Reuse, and Ranking**
+**Paper:** Understanding Embedding-Centric AI Pipelines: An Experimental Study of Similarity, Reuse, and Ranking (WSDM 2027)
 
-This repository contains the source code and experiment scripts for reproducing all results in the paper. We study eight embedding-centric AI algorithms across six DCAI tasks and show that their runtime concentrates in three recurring execution behaviors. Substituting standard alternatives for those behaviors consistently reduces runtime while preserving task performance.
+This repository contains the source code and experiment scripts for reproducing all results in our WSDM 2027 paper.
+
+---
+
+## Abstract
+
+Embedding-centric data-centric AI (DCAI) pipelines increasingly rely on large embedding collections for tasks such as selection, deduplication, retrieval, and data pruning. Despite their different objectives, we find that these pipelines share a common execution structure: repeatedly evaluating similarity, recomputing shared state, and ranking candidates. Across eight representative algorithms, these three behaviors account for 42.0%–99.5% of end-to-end runtime, suggesting that a substantial portion of their cost arises from how computation is organized rather than from the task logic alone.
+
+This paper presents a cross-workload characterization of these execution behaviors and the opportunities they expose. We study three execution alternatives—approximation, reuse, and partial ordering—and use established techniques, including approximate nearest-neighbor search, computation reuse, and top-*k* selection, to quantify their impact. Our experiments show that execution-level restructuring reduces runtime by up to 99.57% across diverse workloads while revealing the accuracy, efficiency, and resource trade-offs that determine when each opportunity applies. These findings provide insights into how embedding-centric AI pipelines can be executed more efficiently without redesigning their underlying algorithms.
+
+---
 
 ## Execution Opportunities
 
@@ -12,17 +22,21 @@ This repository contains the source code and experiment scripts for reproducing 
 | **O2: Reuse**            | B2: Shared-state recomputation  | Shared state materialization & reuse                   |
 | **O3: Partial ordering** | B3: Total ordering              | Top-k selection via `argpartition`                     |
 
+---
+
 ## Algorithms
 
 | Task                | Algorithm                | Opportunities | Directory                                                  |
 | ------------------- | ------------------------ | ------------- | ---------------------------------------------------------- |
-| Coreset Selection   | **CRAIG** [43]           | O1, O2        | [`coreset_selection/craig/`](coreset_selection/craig/)     |
-| Coreset Selection   | **DEFT-UCS** [13]        | O1, O2, O3    | [`coreset_selection/deftucs/`](coreset_selection/deftucs/) |
-| Active Learning     | **CAL** [40]             | O1, O2        | [`active_learning/`](active_learning/)                     |
+| Coreset Selection   | **CRAIG**                | O1, O2        | [`coreset_selection/craig/`](coreset_selection/craig/)     |
+| Coreset Selection   | **DEFT-UCS**             | O1, O2, O3    | [`coreset_selection/deftucs/`](coreset_selection/deftucs/) |
+| Active Learning     | **CAL**                  | O1, O2        | [`active_learning/`](active_learning/)                     |
 | Semantic Dedup      | **SemDeDup & FairDeDup** | O1, O2        | [`semantic_dedup/`](semantic_dedup/)                       |
-| OOD Detection       | **KNN-OOD** [58]         | O1            | [`ood_detection/`](ood_detection/)                         |
-| In-Context Learning | **KNN Prompting** [66]   | O2            | [`knn_prompting/`](knn_prompting/)                         |
-| Code Data Pruning   | **SCIP** [68]            | O1, O2, O3    | [`code_pruning/`](code_pruning/)                           |
+| OOD Detection       | **KNN-OOD**              | O1            | [`ood_detection/`](ood_detection/)                         |
+| In-Context Learning | **KNN Prompting**        | O2            | [`knn_prompting/`](knn_prompting/)                         |
+| Code Data Pruning   | **SCIP**                 | O1, O2, O3    | [`code_pruning/`](code_pruning/)                           |
+
+---
 
 ## Implementation Provenance
 
@@ -43,6 +57,8 @@ The repository's uniform appearance is a deliberate consequence of a shared eval
 
 Per-algorithm provenance details (which files are vendored vs. added by us) are documented in each subdirectory's README.
 
+---
+
 ## System Setups
 
 | Setup               | Technology                         | Description                                          |
@@ -50,6 +66,8 @@ Per-algorithm provenance details (which files are vendored vs. added by us) are 
 | **In-Memory**       | FAISS / scikit-learn / NearPy      | Single-machine, all data in CPU memory               |
 | **Vector Database** | Milvus-Lite (PyMilvus)             | Database-backed embedding storage and indexed search |
 | **Distributed**     | Apache Spark (PySpark + MLlib LSH) | Cluster-style distributed execution                  |
+
+---
 
 ## Experiments
 
@@ -162,9 +180,10 @@ Cross-algorithm plotting scripts are in [`draw/`](draw/):
 | ---------------------------------- | -------------------------------- |
 | `plot_ann_hyperparam_multitask.py` | Exp 9: ANN sweep (Figure 5)      |
 | `plot_ann_sweep_separate_v3.py`    | Exp 9: ANN sweep (per-algorithm) |
-| `plot_cache_benchmark_multi.py`    | Exp 8: Cache capacity (Figure 4) |
 | `plot_cache_benchmark_ratio.py`    | Exp 8: Cache ratio               |
 | `plot_scaling_results.py`          | Exp 7: Dataset size (Figure 4)   |
+
+---
 
 ## Repository Structure
 
@@ -182,6 +201,8 @@ understanding-embedding-centric-ai/
 └── draw/              # Cross-algorithm plotting scripts
 ```
 
+---
+
 ## Datasets
 
 | Algorithm            | Dataset                      | Acquisition                                 |
@@ -193,6 +214,8 @@ understanding-embedding-centric-ai/
 | KNN-OOD              | ImageNet-1K, CIFAR-10        | ImageNet: manual; CIFAR-10: auto            |
 | KNN Prompting        | SST-2, AGNews                | Included in `data/` or HuggingFace          |
 | SCIP                 | CodeSearchNet (Python, Java) | Auto-download (`datasets` library)          |
+
+---
 
 ## Hardware
 
